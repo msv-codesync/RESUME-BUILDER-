@@ -3,18 +3,20 @@
 **Paste chaos. Export clarity.**  
 A small studio for turning plain-text resumes and cover letters into **ATS-aware, recruiter-readable PDFs** — plus an optional **batch pipeline** for folks who apply like it’s a systems problem.
 
+
+TRY https://resume-builder-seven-plum.vercel.app/
+
 ---
 
 ## The story (composite, but painfully familiar)
-
-It was **2:47 a.m.** Somewhere between version nine and version ten of the same PDF, the truth landed: my résumé wasn’t failing because I lacked experience — it was failing because **formatting had become a second job**.
-
-Different portals wanted different uploads. Some parsers mangled columns. Others silently punished “creative” layouts. My cover letter lived in three places — notes app, Google Doc, email draft — and **none of them matched** the PDF I finally attached. When I tried to batch tailor applications, I stopped being an engineer and became a **manual typesetting service**.
+ 
 
 I didn’t want another subscription resume builder with neon gradients and mystery margins.  
 I wanted something **boring in the best way**: predictable headings, honest typography, **facts preserved**, wording tightened without inventing accomplishments — and exports small enough to **email without apology**.
 
 So I built this.
+
+A simple Boring Vibe Coded Webpage.
 
 ---
 
