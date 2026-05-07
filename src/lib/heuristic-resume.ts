@@ -1,5 +1,6 @@
 import type { ResumeData } from "./schemas";
 import { resumeDataSchema } from "./schemas";
+import { sanitizeResumeData } from "./sanitize-export-text";
 
 const SECTION_ALIASES: Array<{ key: keyof ParsedSections; patterns: RegExp[] }> =
   [
@@ -468,15 +469,17 @@ export function parseResumeHeuristic(raw: string): ResumeData {
     sections.profile.trim() ||
     "Professional summary — refine via AI or edit pasted PROFILE section.";
 
-  return resumeDataSchemaParse({
-    ...header,
-    headline: undefined,
-    summary,
-    experience,
-    education,
-    skillCategories,
-    projects,
-    certifications,
-    languages,
-  });
+  return sanitizeResumeData(
+    resumeDataSchemaParse({
+      ...header,
+      headline: undefined,
+      summary,
+      experience,
+      education,
+      skillCategories,
+      projects,
+      certifications,
+      languages,
+    }),
+  );
 }

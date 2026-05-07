@@ -1,4 +1,5 @@
 import type { CoverLetterData } from "./schemas";
+import { sanitizeCoverLetterData } from "./sanitize-export-text";
 
 export function parseCoverLetterHeuristic(
   raw: string,
@@ -58,12 +59,12 @@ export function parseCoverLetterHeuristic(
     }
   }
 
-  return {
+  return sanitizeCoverLetterData({
     recipientLine,
     date,
     greeting,
     paragraphs: body.length ? body : [raw.trim()],
     closing,
     signatureName: signatureName || applicantNameFallback || "",
-  };
+  });
 }

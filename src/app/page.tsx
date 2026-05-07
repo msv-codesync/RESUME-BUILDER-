@@ -3,6 +3,10 @@
 import { useCallback, useMemo, useState } from "react";
 import type { CoverLetterData, ResumeData } from "@/lib/schemas";
 import { ResumeHtmlPreview } from "@/components/ResumeHtmlPreview";
+import {
+  sanitizeCoverLetterData,
+  sanitizeResumeData,
+} from "@/lib/sanitize-export-text";
 
 async function downloadPdf(
   path: string,
@@ -246,6 +250,16 @@ export default function Home() {
             </button>
             <button
               type="button"
+              onClick={() =>
+                resumeData && setResumeData(sanitizeResumeData(resumeData))
+              }
+              disabled={!resumeData}
+              className="inline-flex items-center justify-center rounded-full border border-zinc-300 bg-white px-5 py-2 text-sm font-semibold text-zinc-900 transition hover:border-zinc-400 disabled:cursor-not-allowed disabled:text-zinc-400"
+            >
+              Strip detector bait
+            </button>
+            <button
+              type="button"
               onClick={() => void handleResumePdf()}
               disabled={resumePdfBusy || !resumeData}
               className="inline-flex items-center justify-center rounded-full border border-zinc-300 bg-white px-5 py-2 text-sm font-semibold text-zinc-900 transition hover:border-zinc-400 disabled:cursor-not-allowed disabled:text-zinc-400"
@@ -348,6 +362,16 @@ export default function Home() {
             </button>
             <button
               type="button"
+              onClick={() =>
+                coverData && setCoverData(sanitizeCoverLetterData(coverData))
+              }
+              disabled={!coverData}
+              className="inline-flex items-center justify-center rounded-full border border-zinc-300 bg-white px-5 py-2 text-sm font-semibold text-zinc-900 transition hover:border-zinc-400 disabled:cursor-not-allowed disabled:text-zinc-400"
+            >
+              Strip detector bait
+            </button>
+            <button
+              type="button"
               onClick={() => void handleCoverPdf()}
               disabled={coverPdfBusy || !coverData}
               className="inline-flex items-center justify-center rounded-full border border-zinc-300 bg-white px-5 py-2 text-sm font-semibold text-zinc-900 transition hover:border-zinc-400 disabled:cursor-not-allowed disabled:text-zinc-400"
@@ -381,25 +405,62 @@ export default function Home() {
 
           {coverData ? (
             <div className="space-y-4">
-              <article className="mx-auto max-w-[816px] rounded-lg border border-zinc-200 bg-white p-10 text-[11px] leading-relaxed text-zinc-900 shadow-sm">
-                <p className="mb-6">{coverData.date}</p>
-                {coverData.recipientLine ? (
-                  <p className="mb-6 whitespace-pre-line">{coverData.recipientLine}</p>
-                ) : null}
-                <p className="mb-4">{coverData.greeting}</p>
-                {coverData.paragraphs.map((p, i) => (
-                  <p key={i} className="mb-4 text-justify">
-                    {p}
-                  </p>
-                ))}
-                <div className="mt-8 space-y-8">
-                  <p>{coverData.closing}</p>
-                  <p className="font-semibold">{coverData.signatureName}</p>
-                </div>
-              </article>
+              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                Edit before PDF — exports match these fields exactly
+              </p>
 
               <label className="block text-sm font-medium text-zinc-800">
-                Closing line (editable)
+                Recipient line (optional)
+                <textarea
+                  value={coverData.recipientLine ?? ""}
+                  onChange={(e) =>
+                    setCoverData({
+                      ...coverData,
+                      recipientLine:
+                        e.target.value.length === 0
+                          ? undefined
+                          : e.target.value,
+                    })
+                  }
+                  rows={2}
+                  placeholder="e.g. Hiring team · Company · City"
+                  className="mt-2 w-full resize-y rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-400 focus:ring-4 focus:ring-zinc-900/10"
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-zinc-800">
+                Greeting
+                <textarea
+                  value={coverData.greeting}
+                  onChange={(e) =>
+                    setCoverData({ ...coverData, greeting: e.target.value })
+                  }
+                  rows={2}
+                  className="mt-2 w-full resize-y rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-4 focus:ring-zinc-900/10"
+                />
+              </label>
+
+              {coverData.paragraphs.map((p, i) => (
+                <label
+                  key={i}
+                  className="block text-sm font-medium text-zinc-800"
+                >
+                  Body paragraph {i + 1}
+                  <textarea
+                    value={p}
+                    onChange={(e) => {
+                      const next = [...coverData.paragraphs];
+                      next[i] = e.target.value;
+                      setCoverData({ ...coverData, paragraphs: next });
+                    }}
+                    rows={5}
+                    className="mt-2 w-full resize-y rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-4 focus:ring-zinc-900/10"
+                  />
+                </label>
+              ))}
+
+              <label className="block text-sm font-medium text-zinc-800">
+                Closing line
                 <input
                   value={coverData.closing}
                   onChange={(e) =>
@@ -408,16 +469,44 @@ export default function Home() {
                   className="mt-2 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-4 focus:ring-zinc-900/10"
                 />
               </label>
+
               <label className="block text-sm font-medium text-zinc-800">
-                Signature name (editable)
+                Signature name
                 <input
                   value={coverData.signatureName}
                   onChange={(e) =>
-                    setCoverData({ ...coverData, signatureName: e.target.value })
+                    setCoverData({
+                      ...coverData,
+                      signatureName: e.target.value,
+                    })
                   }
                   className="mt-2 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-4 focus:ring-zinc-900/10"
                 />
               </label>
+
+              <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 p-4">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Live preview
+                </p>
+                <article className="mx-auto max-w-[816px] rounded-lg border border-zinc-200 bg-white p-10 text-[11px] leading-relaxed text-zinc-900 shadow-sm">
+                  <p className="mb-6">{coverData.date}</p>
+                  {coverData.recipientLine ? (
+                    <p className="mb-6 whitespace-pre-line">
+                      {coverData.recipientLine}
+                    </p>
+                  ) : null}
+                  <p className="mb-4">{coverData.greeting}</p>
+                  {coverData.paragraphs.map((para, idx) => (
+                    <p key={idx} className="mb-4 text-justify">
+                      {para}
+                    </p>
+                  ))}
+                  <div className="mt-8 space-y-8">
+                    <p>{coverData.closing}</p>
+                    <p className="font-semibold">{coverData.signatureName}</p>
+                  </div>
+                </article>
+              </div>
             </div>
           ) : null}
         </section>

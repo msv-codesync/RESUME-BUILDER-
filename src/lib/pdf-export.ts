@@ -9,6 +9,10 @@ import {
   type CoverLetterData,
   type ResumeData,
 } from "@/lib/schemas";
+import {
+  sanitizeCoverLetterData,
+  sanitizeResumeData,
+} from "@/lib/sanitize-export-text";
 
 export function safeResumeFilename(fullName: string) {
   const cleaned = fullName.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
@@ -16,7 +20,7 @@ export function safeResumeFilename(fullName: string) {
 }
 
 export async function resumeDataToPdfBuffer(data: ResumeData): Promise<Buffer> {
-  const parsed = resumeDataSchema.parse(data);
+  const parsed = resumeDataSchema.parse(sanitizeResumeData(data));
   const rendered = pdf(
     React.createElement(ResumePdfDocument, {
       data: parsed,
@@ -32,7 +36,7 @@ export async function resumeDataToPdfBuffer(data: ResumeData): Promise<Buffer> {
 export async function coverLetterDataToPdfBuffer(
   data: CoverLetterData,
 ): Promise<Buffer> {
-  const parsed = coverLetterDataSchema.parse(data);
+  const parsed = coverLetterDataSchema.parse(sanitizeCoverLetterData(data));
   const rendered = pdf(
     React.createElement(CoverLetterPdfDocument, {
       data: parsed,
